@@ -106,12 +106,24 @@ async function login() {
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
 
+    if (!username || !password) {
+        alert('Please enter username and password');
+        return;
+    }
+
     try {
         const response = await fetch('/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password })
         });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Server response:', errorText);
+            alert('Login failed. Please check console for details.');
+            return;
+        }
 
         const data = await response.json();
 
@@ -133,7 +145,8 @@ async function login() {
             alert('Invalid credentials!');
         }
     } catch (error) {
-        alert('Login failed: ' + error.message);
+        console.error('Login error:', error);
+        alert('Login failed. Make sure the server is running on http://localhost:3000');
     }
 }
 
